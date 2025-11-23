@@ -1,5 +1,6 @@
 {
-  "name": "websocket-template-server",
+  "name": "@apps/websocket-demo-server",
+  "private": true,
   "version": "1.0.0",
   "description": "WebSocket template server with Fastify + TypeScript",
   "type": "module",

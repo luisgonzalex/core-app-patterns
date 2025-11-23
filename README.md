@@ -1,12 +1,28 @@
-# WebSocket Template
+# Core App Patterns Monorepo
 
-A production-ready WebSocket template with **Fastify** (backend) + **Vite + React + TypeScript** (frontend).
+A multi-app monorepo demonstrating core application patterns with **TypeScript**, **Fastify**, and **React**.
 
 ![Photo of the UI](./assets/image.png)
 
 **Live Demo (Render):** https://websocket-sample-1.onrender.com
 
-This template provides a clean separation between **reusable WebSocket plumbing** and **pluggable application logic**, making it easy to build real-time apps like chat applications, multiplayer games, collaborative tools, and more.
+This monorepo contains multiple independent applications showcasing different architectural patterns and best practices for building modern web applications.
+
+## 📦 Applications
+
+### 1. [WebSocket Demo](./apps/websocket-demo/)
+Production-ready template for building real-time WebSocket applications.
+
+- **Current Demo:** Chat application with real-time messaging
+- **Tech:** Fastify + TypeScript + ws library + React + Vite
+- **Ports:** Server: 3000, Client: 5173
+
+### 2. [Auth Demo](./apps/auth-demo/)
+Authentication and authorization patterns (stub application).
+
+- **Status:** Stub/template ready for implementation
+- **Tech:** Fastify + TypeScript + React + Vite
+- **Ports:** Server: 3001, Client: 5174
 
 ## 🚀 Quick Start
 
@@ -20,288 +36,149 @@ This template provides a clean separation between **reusable WebSocket plumbing*
 ```bash
 # Clone the repository
 git clone <your-repo-url>
-cd websocket-template
+cd core-app-patterns
 
-# Install all dependencies (root + server + client)
+# Install all dependencies (root + all apps)
 npm install
 ```
 
 ### Development
 
-You need **two terminals** - one for the server, one for the client:
-
-**Terminal 1 - Server:**
+**WebSocket Demo:**
 ```bash
-npm run dev:server
-```
-Server runs on `http://0.0.0.0:3000`
+# Option 1: Run both in parallel (single terminal)
+npm run dev:websocket
 
-**Terminal 2 - Client:**
+# Option 2: Run separately (two terminals)
+npm run dev:websocket:server    # Terminal 1: http://localhost:3000
+npm run dev:websocket:client    # Terminal 2: http://localhost:5173
+```
+
+**Auth Demo:**
 ```bash
-npm run dev:client
+# Option 1: Run both in parallel (single terminal)
+npm run dev:auth
+
+# Option 2: Run separately (two terminals)
+npm run dev:auth:server         # Terminal 1: http://localhost:3001
+npm run dev:auth:client         # Terminal 2: http://localhost:5174
 ```
-Client dev server runs on `http://0.0.0.0:5173` (reachable on LAN)
-
-### Access
-
-- **Localhost (laptop):** Open `http://localhost:5173`
-- **LAN (phone/tablet on same Wi‑Fi):** Open `http://<your-laptop-ip>:5173`
-  - Find your IP with `ifconfig` (Mac/Linux) or `ipconfig` (Windows)
-  - Look for `192.168.x.x` or `10.x.x.x`
 
 ### Production Build
 
+**WebSocket Demo:**
 ```bash
-# Build both server and client
-npm run build
-
-# Start production server (serves built client + WebSocket)
-npm start
+npm run build:websocket         # Build both server and client
+npm run start:websocket         # Start production server
 ```
 
-Production server runs on `http://0.0.0.0:3000` and serves the client build.
+**Auth Demo:**
+```bash
+npm run build:auth              # Build both server and client
+npm run start:auth              # Start production server
+```
 
-## 📁 Project Structure
+**All Apps:**
+```bash
+npm run build                   # Build all apps
+```
+
+## 📁 Monorepo Structure
 
 ```
-websocket-template/
-├── server/                         # Fastify + TypeScript backend
-│   ├── src/
-│   │   ├── index.ts               # 🔧 Server bootstrap (reusable)
-│   │   ├── wsServer.ts            # 🔧 WebSocket plumbing (reusable)
-│   │   ├── appLogic.ts            # 🎮 Demo chat app (REPLACE THIS)
-│   │   └── types.ts               # 📦 Message protocol types
-│   └── package.json
+core-app-patterns/
+├── apps/
+│   ├── websocket-demo/              # WebSocket chat application
+│   │   ├── client/                  # React + Vite frontend
+│   │   │   ├── src/
+│   │   │   │   ├── wsClient.ts      # 🔧 WebSocket wrapper (reusable)
+│   │   │   │   ├── App.tsx          # 🎮 Chat UI (customizable)
+│   │   │   │   └── types.ts         # 📦 Message types
+│   │   │   └── package.json         # @apps/websocket-demo-client
+│   │   ├── server/                  # Fastify + WebSocket backend
+│   │   │   ├── src/
+│   │   │   │   ├── index.ts         # 🔧 Fastify setup
+│   │   │   │   ├── wsServer.ts      # 🔧 WebSocket plumbing
+│   │   │   │   ├── appLogic.ts      # 🎮 Chat logic (customizable)
+│   │   │   │   └── types.ts         # 📦 Message types
+│   │   │   └── package.json         # @apps/websocket-demo-server
+│   │   └── README.md                # WebSocket-specific docs
+│   │
+│   └── auth-demo/                   # Authentication demo (stub)
+│       ├── client/                  # React + Vite frontend
+│       │   ├── src/
+│       │   │   ├── App.tsx          # Auth UI (stub)
+│       │   │   └── types.ts         # Auth types
+│       │   └── package.json         # @apps/auth-demo-client
+│       ├── server/                  # Fastify backend
+│       │   ├── src/
+│       │   │   ├── index.ts         # Fastify + auth routes (stub)
+│       │   │   └── types.ts         # Auth types
+│       │   └── package.json         # @apps/auth-demo-server
+│       └── README.md                # Auth-specific docs
 │
-├── client/                         # Vite + React + TypeScript
-│   ├── src/
-│   │   ├── wsClient.ts            # 🔧 WebSocket client wrapper (reusable)
-│   │   ├── App.tsx                # 🎮 Demo chat UI (REPLACE THIS)
-│   │   ├── types.ts               # 📦 Message protocol types
-│   │   └── main.tsx               # React entry point
-│   └── package.json
-│
-├── package.json                    # Root workspace config
-└── README.md
+├── assets/                          # Shared assets
+├── tsconfig.base.json               # Shared TypeScript config
+├── package.json                     # Root workspace config
+├── CLAUDE.md                        # Architecture documentation
+└── README.md                        # This file
 ```
 
 **Legend:**
-- 🔧 **Reusable plumbing** - Keep these files for any app
-- 🎮 **Pluggable logic** - Replace these files with your app-specific code
-- 📦 **Shared types** - Update these to match your message protocol
+- 🔧 **Reusable plumbing** - Framework-like code, keep for all apps
+- 🎮 **Pluggable logic** - App-specific code, customize freely
+- 📦 **Shared types** - Update to match your protocols
 
-## 🎮 Customizing for Your App
+Each application is a standalone workspace with its own dependencies and can be developed/deployed independently.
 
-The template is designed so you only need to modify a small, well-defined part to create different apps.
+## 🛠️ Working with the Monorepo
 
-### Step 1: Define Your Message Types
+### Workspace Commands
 
-**Edit both `server/src/types.ts` and `client/src/types.ts`:**
-
-```typescript
-// Example: Tic-Tac-Toe game messages
-export type ClientMessage =
-  | { type: 'joinGame'; payload: { playerName: string } }
-  | { type: 'makeMove'; payload: { position: number } };
-
-export type ServerMessage =
-  | { type: 'gameState'; payload: GameState }
-  | { type: 'playerJoined'; payload: { playerName: string } }
-  | { type: 'moveMade'; payload: { player: number; position: number } };
-```
-
-### Step 2: Implement Server Logic
-
-**Edit `server/src/appLogic.ts`:**
-
-```typescript
-interface GameState {
-  board: number[];
-  currentPlayer: number;
-  players: Map<string, Player>;
-}
-
-export const gameLogic: AppLogic<GameState> = {
-  createInitialState: () => ({
-    board: Array(9).fill(0),
-    currentPlayer: 1,
-    players: new Map(),
-  }),
-
-  handleConnect: (state, clientId, helpers) => {
-    // Initialize player
-  },
-
-  handleMessage: (state, { clientId, message, helpers }) => {
-    switch (message.type) {
-      case 'makeMove':
-        // Handle game move
-        break;
-    }
-  },
-
-  handleDisconnect: (state, clientId, helpers) => {
-    // Clean up player
-  },
-};
-```
-
-### Step 3: Build Your UI
-
-**Edit `client/src/App.tsx`:**
-
-Replace the chat UI with your game/app interface. Use the `WSClient` to send and receive messages:
-
-```typescript
-import { WSClient } from './wsClient';
-
-const wsClient = new WSClient();
-
-// Send messages
-wsClient.send({
-  type: 'makeMove',
-  payload: { position: 4 }
-});
-
-// Receive messages
-wsClient.on('message', (message) => {
-  if (message.type === 'gameState') {
-    // Update UI with game state
-  }
-});
-```
-
-## 🏗️ Architecture
-
-### Server (Fastify + TypeScript)
-
-**`server/src/wsServer.ts`** - Reusable WebSocket plumbing:
-- Manages WebSocket connections
-- Assigns unique `clientId` to each connection
-- Routes messages to app logic
-- Provides helper functions:
-  - `broadcastAll(message)` - Send to everyone
-  - `sendTo(clientId, message)` - Send to specific client
-  - `broadcastExcept(clientId, message)` - Send to all except one
-
-**`server/src/appLogic.ts`** - Pluggable app logic:
-- Manages application state
-- Handles connect/disconnect/message events
-- **This is where your game/app logic goes**
-
-**`server/src/index.ts`** - Fastify server:
-- HTTP server setup
-- Static file serving (production)
-- WebSocket server initialization
-- Graceful shutdown
-
-### Client (Vite + React + TypeScript)
-
-**`client/src/wsClient.ts`** - Reusable WebSocket client:
-- Connects to WebSocket server
-- Auto-detects `ws://` vs `wss://` based on page protocol
-- Automatic reconnection with exponential backoff
-- Type-safe message sending/receiving
-- Event-based API (`on('message')`, `on('open')`, etc.)
-
-**`client/src/App.tsx`** - Demo UI:
-- React component using the WebSocket client
-- **This is where your UI goes**
-
-## 🔌 WebSocket Client API
-
-```typescript
-const wsClient = new WSClient({
-  url: 'ws://localhost:3000',           // Optional: defaults to current host
-  initialReconnectDelay: 3000,          // Optional: default 3s
-  maxReconnectDelay: 30000,             // Optional: default 30s
-  maxReconnectAttempts: Infinity,       // Optional: unlimited
-});
-
-// Connect
-wsClient.connect();
-
-// Send messages (type-safe)
-wsClient.send({ type: 'myMessage', payload: { ... } });
-
-// Listen for events
-wsClient.on('open', () => console.log('Connected!'));
-wsClient.on('close', () => console.log('Disconnected'));
-wsClient.on('message', (message) => console.log('Received:', message));
-wsClient.on('error', (error) => console.error('Error:', error));
-
-// Check connection status
-if (wsClient.isConnected()) {
-  // Do something
-}
-
-// Disconnect
-wsClient.disconnect();
-```
-
-## 🛠️ Available Scripts
-
-### Root (Workspace)
 ```bash
-npm install              # Install all dependencies
-npm run dev:server       # Start server in dev mode
-npm run dev:client       # Start client in dev mode
-npm run build            # Build both server and client
-npm start                # Run production server
-npm run typecheck        # Type-check both packages
+# Type-check all apps
+npm run typecheck
+
+# Run tests for all apps
+npm run test
+
+# Build all apps
+npm run build
 ```
 
-### Server
-```bash
-cd server
-npm run dev              # Dev mode with hot reload (tsx)
-npm run build            # Compile TypeScript to dist/
-npm start                # Run compiled code
-npm run typecheck        # Type-check without emitting
-```
+### Adding a New App
 
-### Client
-```bash
-cd client
-npm run dev              # Vite dev server bound to 0.0.0.0:5173 (LAN-ready)
-npm run build            # Build for production
-npm run preview          # Preview production build
-npm run typecheck        # Type-check without emitting
-```
+1. Create app structure: `apps/my-new-app/client` and `apps/my-new-app/server`
+2. Copy package.json from existing apps and update names
+3. Create `apps/my-new-app/README.md` with app-specific docs
+4. Add scripts to root `package.json`:
+   ```json
+   "dev:myapp:server": "npm run dev --workspace=@apps/my-new-app-server",
+   "dev:myapp:client": "npm run dev --workspace=@apps/my-new-app-client",
+   "dev:myapp": "npm run dev:myapp:server & npm run dev:myapp:client"
+   ```
+5. Run `npm install` to link workspaces
 
-## 🌍 LAN Access
+### Shared Configuration
 
-The server binds to `0.0.0.0:3000` by default, making it accessible from other devices on your network.
+**TypeScript:** All apps extend `tsconfig.base.json` for consistent compiler options:
+- Strict mode enabled
+- Unused variable checking
+- Fall-through case checking
 
-**To access from your phone:**
+**Workspaces:** npm automatically links internal dependencies and hoists common packages to root `node_modules/`.
 
-1. Find your laptop's IP address:
-   - **Mac/Linux:** `ifconfig | grep "inet "`
-   - **Windows:** `ipconfig`
-   - Look for IP like `192.168.x.x` or `10.x.x.x`
+## 📚 Documentation
 
-2. Make sure your phone and laptop are on the same Wi-Fi network
+Each application has its own detailed README with app-specific documentation:
 
-3. Start servers (dev):
-   - Server (in `server/.env` set `CLIENT_URL=http://<laptop-ip>:5173`): `npm run dev:server`
-   - Client: `npm run dev --workspace=client`
-
-4. On your phone, open:
-   - **Development:** `http://<laptop-ip>:5173`
-   - **Production:** `http://<laptop-ip>:3000`
-
-## 📝 Environment Variables
-
-Create a `server/.env` file (see `server/.env.example`):
-
-```env
-PORT=3000
-HOST=0.0.0.0
-NODE_ENV=development
-CLIENT_URL=http://<laptop-ip>:5173   # For CORS during dev; use your LAN IP
-```
+- **[WebSocket Demo README](./apps/websocket-demo/README.md)** - Full guide to WebSocket architecture, customization, and deployment
+- **[Auth Demo README](./apps/auth-demo/README.md)** - Implementation roadmap for authentication patterns
+- **[CLAUDE.md](./CLAUDE.md)** - Comprehensive architecture documentation and Claude Code guidance
 
 ## 🧪 Example Apps You Can Build
+
+Using the WebSocket Demo as a base:
 
 - 💬 **Chat applications** (current demo)
 - 🎮 **Multiplayer games** (tic-tac-toe, chess, card games)
@@ -310,33 +187,42 @@ CLIENT_URL=http://<laptop-ip>:5173   # For CORS during dev; use your LAN IP
 - 🎵 **Music collaboration** (jam sessions, DJ mixing)
 - 🤝 **Party games** (trivia, drawing games, word games)
 
+Using the Auth Demo as a base:
+
+- 🔐 **User authentication** (JWT, sessions, OAuth)
+- 👥 **User management** (profiles, roles, permissions)
+- 🔑 **Password reset flows**
+- 📧 **Email verification**
+- 🛡️ **Multi-factor authentication (MFA)**
+
 ## 🐛 Troubleshooting
 
-**Server won't start:**
-- Make sure port 3000 is not in use: `lsof -i :3000`
-- Check Node.js version: `node --version` (need >= 18)
+**Workspace not found errors:**
+- Run `npm install` from root to link all workspaces
+- Ensure workspace names in package.json match directory structure
 
-**Client can't connect to server:**
-- Verify server is running: check `http://localhost:3000/health`
-- Check browser console for WebSocket errors
-- Try hard refresh: Cmd+Shift+R (Mac) or Ctrl+Shift+R (Windows)
+**Port conflicts:**
+- WebSocket Demo: ports 3000 (server) and 5173 (client)
+- Auth Demo: ports 3001 (server) and 5174 (client)
+- Check for processes using ports: `lsof -i :3000` (Mac/Linux) or `netstat -ano | findstr :3000` (Windows)
 
-**Phone can't connect:**
-- Verify both devices on same Wi-Fi
-- Disable VPN on either device
-- Check firewall settings
-- Try accessing from laptop first: `http://<your-ip>:3000`
+**TypeScript errors:**
+- Run `npm run typecheck` to check all apps
+- Ensure all tsconfig files extend `tsconfig.base.json`
+- Check that types are synced between client and server
 
-**Types out of sync:**
-- Make sure to update types in BOTH `server/src/types.ts` and `client/src/types.ts`
-- Run `npm run typecheck` to catch type errors
+**Build failures:**
+- Delete `node_modules/` and `package-lock.json`, then run `npm install`
+- Ensure Node.js version >= 18: `node --version`
+
+For app-specific troubleshooting, see the README in each app directory.
 
 ## 📚 Learn More
 
+- **Monorepo with npm workspaces:** https://docs.npmjs.com/cli/v7/using-npm/workspaces
 - **Fastify:** https://www.fastify.io/
 - **Vite:** https://vitejs.dev/
 - **React:** https://react.dev/
-- **WebSocket API:** https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
 - **TypeScript:** https://www.typescriptlang.org/
 
 ## 📄 License
