@@ -1,1 +1,8 @@
-npm run lint --workspace=server && npm run lint --workspace=client
+# Run typecheck on all workspaces
+npm run typecheck
+
+# Run lint on all workspaces
+npm run lint --workspace=@apps/websocket-demo-server && \
+npm run lint --workspace=@apps/websocket-demo-client && \
+npm run lint --workspace=@apps/auth-demo-server && \
+npm run lint --workspace=@apps/auth-demo-client

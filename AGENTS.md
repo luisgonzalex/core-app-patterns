@@ -4,93 +4,109 @@ This file provides guidance to AI coding assistants (e.g., ChatGPT, Claude, Copi
 
 ## Project Overview
 
-**WebSocket Template** - A production-ready template for building real-time WebSocket applications with clear separation between reusable plumbing and pluggable application logic.
+**Core App Patterns Monorepo** - A multi-app monorepo demonstrating core application patterns with TypeScript, Fastify, and React.
 
-**Current Demo:** Simple chat application showing username management and real-time messaging.
+### Applications
+
+**1. WebSocket Demo** (`apps/websocket-demo/`)
+- Production-ready template for real-time WebSocket applications
+- Current demo: Chat application with username management and real-time messaging
+- Tech: Fastify + TypeScript + ws library + React + Vite
+- Clear separation between reusable plumbing and pluggable application logic
+
+**2. Auth Demo** (`apps/auth-demo/`)
+- Authentication and authorization patterns (stub application)
+- Tech: Fastify + TypeScript + React + Vite
+- Ready for implementation with comprehensive guide
 
 **Tech Stack:**
-- **Backend:** Fastify + TypeScript + ws library
+- **Backend:** Fastify + TypeScript
 - **Frontend:** Vite + React + TypeScript
 - **Architecture:** Monorepo with npm workspaces
 
-## Running the Application
+## Running the Applications
 
 ```bash
-# Install all dependencies (root + server + client)
+# Install all dependencies
 npm install
 
-# Development (need 2 terminals)
-npm run dev:server    # Terminal 1: Fastify server on http://0.0.0.0:3000
-npm run dev:client    # Terminal 2: Vite dev server on http://0.0.0.0:5173 (LAN-ready)
+# WebSocket Demo
+npm run dev:websocket          # Run both client & server (parallel)
+npm run dev:websocket:server   # Server only: http://localhost:3000
+npm run dev:websocket:client   # Client only: http://localhost:5173
+
+# Auth Demo
+npm run dev:auth               # Run both client & server (parallel)
+npm run dev:auth:server        # Server only: http://localhost:3001
+npm run dev:auth:client        # Client only: http://localhost:5174
 
 # Production
-npm run build         # Build both server and client
-npm start             # Run production server (serves client + WebSocket)
+npm run build:websocket        # Build WebSocket Demo
+npm run build:auth             # Build Auth Demo
+npm run build                  # Build all apps
+npm run start:websocket        # Run WebSocket Demo production server
+npm run start:auth             # Run Auth Demo production server
 
-# Type checking
-npm run typecheck     # Type-check both packages
+# Type checking & testing
+npm run typecheck              # Type-check all apps
+npm run test                   # Test all apps
 ```
 
 **Access Points:**
-- **Development:**
+- **WebSocket Demo (Development):**
   - Client: `http://localhost:5173` (Vite dev server; also reachable via LAN IP)
   - Server: `http://localhost:3000` (Fastify + WebSocket)
   - Health check: `http://localhost:3000/health`
+- **Auth Demo (Development):**
+  - Client: `http://localhost:5174` (Vite dev server)
+  - Server: `http://localhost:3001` (Fastify)
+  - Health check: `http://localhost:3001/health`
 - **LAN (phone access):**
   - Find IP: `ifconfig` (Mac/Linux) or `ipconfig` (Windows)
-  - Access: `http://<your-ip>:5173` (dev) or `http://<your-ip>:3000` (prod)
-  - For dev CORS, set `CLIENT_URL=http://<your-ip>:5173` in `server/.env`
+  - Access: `http://<your-ip>:5173` (WebSocket dev) or `http://<your-ip>:3000` (WebSocket prod)
+  - For dev CORS, set `CLIENT_URL=http://<your-ip>:5173` in `apps/websocket-demo/server/.env`
 
 ## Architecture
 
-### Design Philosophy: Separation of Concerns
+### Monorepo Structure
 
 ```
-┌───────────────────────────────────────────────┐
-│         REUSABLE PLUMBING (Don't Touch)       │
-│  - WebSocket connection management            │
-│  - Message routing & broadcasting             │
-│  - Auto-reconnect & cleanup                   │
-└───────────────────────────────────────────────┘
-                      ↕️
-┌───────────────────────────────────────────────┐
-│      PLUGGABLE APP LOGIC (Customize Here)     │
-│  - Chat, games, collaborative tools, etc.     │
-│  - State management                           │
-│  - Business rules                             │
-└───────────────────────────────────────────────┘
-```
-
-### Project Structure
-
-```
-websocket-template/
-├── server/                      # Fastify + TypeScript backend
-│   ├── src/
-│   │   ├── index.ts            # 🔧 Fastify server bootstrap (REUSABLE)
-│   │   ├── wsServer.ts         # 🔧 WebSocket plumbing (REUSABLE)
-│   │   ├── appLogic.ts         # 🎮 Demo chat logic (REPLACE THIS)
-│   │   └── types.ts            # 📦 Message types (update per app)
-│   ├── package.json
-│   ├── tsconfig.json
-│   └── .env.example
+core-app-patterns/
+├── apps/
+│   ├── websocket-demo/              # WebSocket chat application
+│   │   ├── client/                  # React + Vite frontend
+│   │   │   ├── src/
+│   │   │   │   ├── wsClient.ts      # 🔧 WebSocket wrapper (REUSABLE)
+│   │   │   │   ├── App.tsx          # 🎮 Chat UI (REPLACEABLE)
+│   │   │   │   └── types.ts         # 📦 Message types
+│   │   │   └── package.json         # @apps/websocket-demo-client
+│   │   ├── server/                  # Fastify + WebSocket backend
+│   │   │   ├── src/
+│   │   │   │   ├── index.ts         # 🔧 Fastify setup (REUSABLE)
+│   │   │   │   ├── wsServer.ts      # 🔧 WebSocket plumbing (REUSABLE)
+│   │   │   │   ├── appLogic.ts      # 🎮 Chat logic (REPLACEABLE)
+│   │   │   │   └── types.ts         # 📦 Message types
+│   │   │   └── package.json         # @apps/websocket-demo-server
+│   │   └── README.md                # WebSocket-specific docs
+│   │
+│   └── auth-demo/                   # Authentication demo (stub)
+│       ├── client/                  # React + Vite frontend
+│       │   ├── src/
+│       │   │   ├── App.tsx          # Auth UI (stub)
+│       │   │   └── types.ts         # Auth types
+│       │   └── package.json         # @apps/auth-demo-client
+│       ├── server/                  # Fastify backend
+│       │   ├── src/
+│       │   │   ├── index.ts         # Fastify + auth routes (stub)
+│       │   │   └── types.ts         # Auth types
+│       │   └── package.json         # @apps/auth-demo-server
+│       └── README.md                # Auth-specific docs
 │
-├── client/                      # Vite + React + TypeScript
-│   ├── src/
-│   │   ├── wsClient.ts         # 🔧 WebSocket client wrapper (REUSABLE)
-│   │   ├── App.tsx             # 🎮 Demo chat UI (REPLACE THIS)
-│   │   ├── App.css             # 🎮 Demo styles (REPLACE THIS)
-│   │   ├── types.ts            # 📦 Message types (update per app)
-│   │   └── main.tsx            # React entry point
-│   ├── index.html
-│   ├── vite.config.ts
-│   ├── tsconfig.json
-│   └── package.json
-│
-├── package.json                 # Root workspace config
-├── .gitignore
-├── README.md                    # User documentation
-└── CLAUDE.md                    # This file
+├── tsconfig.base.json               # Shared TypeScript config
+├── package.json                     # Root workspace config
+├── README.md                        # Monorepo overview
+├── CLAUDE.md                        # Claude Code guidance
+└── AGENTS.md                        # AI assistants guidance
 ```
 
 **Legend:**
@@ -98,9 +114,13 @@ websocket-template/
 - 🎮 **Pluggable logic** - App-specific code. Replace with your game/app.
 - 📦 **Shared types** - Update to match your message protocol.
 
+### Design Philosophy: Separation of Concerns
+
+The WebSocket Demo exemplifies a clean separation between reusable infrastructure and pluggable application logic:
+
 ### Server Architecture
 
-#### `server/src/wsServer.ts` - Generic WebSocket Plumbing (REUSABLE)
+#### `apps/websocket-demo/server/src/wsServer.ts` - Generic WebSocket Plumbing (REUSABLE)
 
 **Responsibilities:**
 - Accept WebSocket connections
@@ -121,7 +141,7 @@ interface MessageHelpers {
 
 **This file should NOT be modified** for different apps. It's generic plumbing.
 
-#### `server/src/appLogic.ts` - App-Specific Logic (REPLACEABLE)
+#### `apps/websocket-demo/server/src/appLogic.ts` - App-Specific Logic (REPLACEABLE)
 
 **Interface to Implement:**
 ```typescript
@@ -142,8 +162,8 @@ interface AppLogic<State = any> {
 **To Create a Different App:**
 1. Define your state structure (e.g., game board, players, etc.)
 2. Implement the 4 required methods
-3. Update `server/src/types.ts` with your message types
-4. Export your logic and import it in `server/src/index.ts`
+3. Update `apps/websocket-demo/server/src/types.ts` with your message types
+4. Export your logic and import it in `apps/websocket-demo/server/src/index.ts`
 
 **Example: Tic-Tac-Toe**
 ```typescript
@@ -163,7 +183,7 @@ export const ticTacToeLogic: AppLogic<GameState> = {
 };
 ```
 
-#### `server/src/index.ts` - Fastify Server (REUSABLE)
+#### `apps/websocket-demo/server/src/index.ts` - Fastify Server (REUSABLE)
 
 **Responsibilities:**
 - Initialize Fastify with logging and CORS
@@ -182,7 +202,7 @@ export const ticTacToeLogic: AppLogic<GameState> = {
 
 ### Client Architecture
 
-#### `client/src/wsClient.ts` - WebSocket Client Wrapper (REUSABLE)
+#### `apps/websocket-demo/client/src/wsClient.ts` - WebSocket Client Wrapper (REUSABLE)
 
 **Responsibilities:**
 - Connect to WebSocket server
@@ -214,7 +234,7 @@ wsClient.disconnect();
 
 **This file should NOT be modified** for different apps. It's generic plumbing.
 
-#### `client/src/App.tsx` - React UI (REPLACEABLE)
+#### `apps/websocket-demo/client/src/App.tsx` - React UI (REPLACEABLE)
 
 **Current Demo:** Chat application with:
 - Connection status indicator
@@ -226,7 +246,7 @@ wsClient.disconnect();
 **To Create a Different App:**
 1. Replace this component with your UI
 2. Use `WSClient` to send/receive messages
-3. Update `client/src/types.ts` with your message types
+3. Update `apps/websocket-demo/client/src/types.ts` with your message types
 4. Keep the WebSocket connection lifecycle pattern
 
 **Key Patterns:**
@@ -278,7 +298,7 @@ type ServerMessage =
   | { type: 'error'; payload: { message: string } };
 ```
 
-**Important:** Keep `server/src/types.ts` and `client/src/types.ts` in sync!
+**Important:** Keep `apps/websocket-demo/server/src/types.ts` and `apps/websocket-demo/client/src/types.ts` in sync!
 
 ## Customization Guide
 
@@ -286,7 +306,7 @@ type ServerMessage =
 
 **Step 1: Define Message Types**
 
-Edit **both** `server/src/types.ts` and `client/src/types.ts`:
+Edit **both** `apps/websocket-demo/server/src/types.ts` and `apps/websocket-demo/client/src/types.ts`:
 ```typescript
 export type ClientMessage =
   | { type: 'joinGame'; payload: { playerName: string } }
@@ -302,7 +322,7 @@ export type ServerMessage =
 
 **Step 2: Implement Server Logic**
 
-Edit `server/src/appLogic.ts`:
+Edit `apps/websocket-demo/server/src/appLogic.ts`:
 ```typescript
 interface GameState {
   board: string[][];
@@ -340,7 +360,7 @@ export const myGameLogic: AppLogic<GameState> = {
 };
 ```
 
-Then update `server/src/index.ts`:
+Then update `apps/websocket-demo/server/src/index.ts`:
 ```typescript
 import { myGameLogic } from './appLogic.js';
 // ...
@@ -349,7 +369,7 @@ wsServer = new WSServer(fastify.server, myGameLogic);
 
 **Step 3: Build UI**
 
-Replace `client/src/App.tsx` with your game UI:
+Replace `apps/websocket-demo/client/src/App.tsx` with your game UI:
 ```typescript
 export default function GameApp() {
   const [gameState, setGameState] = useState<GameState | null>(null);
@@ -417,7 +437,7 @@ npm run dev:client   # Start client
 
 ### Adding HTTP Endpoints
 
-Edit `server/src/index.ts`:
+Edit `apps/websocket-demo/server/src/index.ts`:
 ```typescript
 fastify.get('/api/stats', async () => {
   return { players: wsServer.getClientCount() };
@@ -475,7 +495,7 @@ broadcastToRoom(roomId: string, message: ServerMessage) { ... }
 ## Troubleshooting
 
 **Types out of sync:**
-- Update **both** `server/src/types.ts` and `client/src/types.ts`
+- Update **both** `apps/websocket-demo/server/src/types.ts` and `apps/websocket-demo/client/src/types.ts`
 - Run `npm run typecheck` to catch mismatches
 
 **WebSocket connection fails:**
