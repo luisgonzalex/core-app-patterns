@@ -2,10 +2,6 @@
 
 A multi-app monorepo demonstrating core application patterns with **TypeScript**, **Fastify**, and **React**.
 
-![Photo of the UI](./assets/image.png)
-
-**Live Demo (Render):** https://websocket-sample-1.onrender.com
-
 This monorepo contains multiple independent applications showcasing different architectural patterns and best practices for building modern web applications.
 
 ## 📦 Applications
