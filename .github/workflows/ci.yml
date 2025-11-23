@@ -82,11 +82,10 @@ jobs:
           echo "See existing apps (websocket-demo, auth-demo) as examples."
           exit 1
 
-  # Lint and typecheck (always run on shared changes)
+  # Lint and typecheck (always run - catches cross-app issues)
   lint-and-typecheck:
     runs-on: ubuntu-latest
     needs: detect-changes
-    if: needs.detect-changes.outputs.websocket-demo == 'true' || needs.detect-changes.outputs.auth-demo == 'true' || needs.detect-changes.outputs.shared == 'true'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -168,3 +167,23 @@ jobs:
 
       - name: Build auth-demo
         run: npm run build:auth
+
+  # All required jobs must pass - single status check for branch protection
+  alls-green:
+    name: All CI jobs passed
+    runs-on: ubuntu-latest
+    needs:
+      - detect-changes
+      - validate-ci-coverage
+      - lint-and-typecheck
+      - build-websocket-demo
+      - build-auth-demo
+    if: always()
+    steps:
+      - name: Decide whether all needed jobs succeeded or were skipped
+        uses: re-actors/alls-green@release/v1
+        with:
+          # Apps are containerized/independent - safe to skip builds for unchanged apps
+          # lint-and-typecheck always runs to catch cross-app type issues
+          allowed-skips: validate-ci-coverage, build-websocket-demo, build-auth-demo
+          jobs: ${{ toJSON(needs) }}
