@@ -26,17 +26,17 @@ await fastify.register(cors, {
 fastify.get('/health', async () => ({ status: 'ok', app: 'auth-demo' }));
 
 // Auth routes (stub)
-fastify.post('/api/auth/login', async (request, reply) => {
+fastify.post('/api/auth/login', async (_request, _reply) => {
   // TODO: Implement login logic
   return { message: 'Login endpoint (stub)' };
 });
 
-fastify.post('/api/auth/register', async (request, reply) => {
+fastify.post('/api/auth/register', async (_request, _reply) => {
   // TODO: Implement registration logic
   return { message: 'Register endpoint (stub)' };
 });
 
-fastify.post('/api/auth/logout', async (request, reply) => {
+fastify.post('/api/auth/logout', async (_request, _reply) => {
   // TODO: Implement logout logic
   return { message: 'Logout endpoint (stub)' };
 });
@@ -49,7 +49,7 @@ if (process.env.NODE_ENV === 'production') {
     prefix: '/',
   });
 
-  fastify.get('*', async (request, reply) => {
+  fastify.get('*', async (_request, reply) => {
     return reply.sendFile('index.html');
   });
 }

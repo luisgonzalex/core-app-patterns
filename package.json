@@ -43,7 +43,21 @@
   "engines": {
     "node": ">=18.0.0"
   },
+  "lint-staged": {
+    "apps/websocket-demo/**/*.{ts,tsx}": [
+      "bash -c 'npm run lint --workspace=@apps/websocket-demo-server --if-present'",
+      "bash -c 'npm run lint --workspace=@apps/websocket-demo-client --if-present'"
+    ],
+    "apps/auth-demo/**/*.{ts,tsx}": [
+      "bash -c 'npm run lint --workspace=@apps/auth-demo-server --if-present'",
+      "bash -c 'npm run lint --workspace=@apps/auth-demo-client --if-present'"
+    ],
+    "*.{ts,tsx}": "bash -c 'npm run typecheck'",
+    "*.{json,md,yml,yaml}": "prettier --write --ignore-unknown"
+  },
   "devDependencies": {
-    "husky": "^9.1.7"
+    "husky": "^9.1.7",
+    "lint-staged": "^15.2.0",
+    "prettier": "^3.1.1"
   }
 }

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import type { AuthMessage } from './types';
 
 export default function App() {
   const [status, setStatus] = useState<string>('Ready');
